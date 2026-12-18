@@ -22,3 +22,4 @@ rm /opt/llm/v2.gguf
 upload: ../opt/llm/v2.gguf to s3://llm-lab-modeles-306155154613/mon-assistant/v2/model.gguf
 rm: remove regular file '/opt/llm/v2.gguf'? 
 
+partie 1 :
