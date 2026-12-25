@@ -3,52 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Assistant de Abdallah</title>
+<title>Assistant de Abir Rouag</title>
 <style>
-  :root { color-scheme: light dark; --bord: #8884; --accent: #0f766e; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.5 "Trebuchet MS", sans-serif; display: flex; flex-direction: column; height: 100vh; background: #f8fafc; }
-  header { padding: 12px 16px; border-bottom: 1px solid var(--bord); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--accent); color: #fff; }
-  header h1 { font-size: 18px; margin: 0; flex: 1; }
-  header h1 small { font-size: 13px; font-weight: 400; opacity: .8; margin-left: 8px; }
-  header input { background: #fff; color: #111; border: 0; }
-  #etat { font-size: 13px; opacity: .8; }
-  #code { width: 150px; }
-  main { flex: 1; overflow-y: auto; padding: 16px; max-width: 800px; width: 100%; margin: 0 auto; }
-  .msg { padding: 10px 14px; border-radius: 18px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 1px 3px #0002; }
-  .user { background: var(--accent); color: #fff; margin-left: 15%; border-bottom-right-radius: 4px; }
-  .assistant { border: 1px solid var(--bord); margin-right: 15%; background: #8881; border-bottom-left-radius: 4px; }
-  .mesure { font-size: 12px; opacity: .7; margin: -4px 0 8px 4px; }
-  .sources { font-size: 12px; opacity: .85; margin: -4px 0 8px 4px; }
-  .sources span { border-bottom: 1px dotted currentColor; cursor: help; margin-right: 10px; }
-  form { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--bord); max-width: 800px; width: 100%; margin: 0 auto; }
-  textarea, input { font: inherit; padding: 8px 10px; border: 1px solid var(--bord); border-radius: 8px; background: transparent; color: inherit; }
-  textarea { flex: 1; resize: none; height: 46px; }
-  button { font: inherit; padding: 8px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
-  button:disabled { opacity: .5; cursor: default; }
-  footer { text-align: center; font-size: 12px; opacity: .7; padding: 0 16px 10px; }
+  :root { color-scheme: light dark; --fond: #eef3f4; --carte: #fff; --texte: #102a33; --discret: #5b7279; --bord: #cbd9dc; --accent: #0b6e6a; --sur: #fff; }
   @media (prefers-color-scheme: dark) {
-    :root { --accent: #14b8a6; }
-    body { background: #0f172a; }
+    :root { --fond: #0c1a20; --carte: #142830; --texte: #e4eff0; --discret: #94adb3; --bord: #2a454e; --accent: #3cc7b8; --sur: #06201d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; height: 100dvh; display: grid; grid-template: auto 1fr / 260px 1fr; font: 16px/1.55 "Trebuchet MS", system-ui, sans-serif; background: var(--fond); color: var(--texte); }
+  header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 12px 20px; background: var(--carte); border-bottom: 3px solid var(--accent); }
+  h1 { flex: 1; margin: 0; font-size: 19px; }
+  h1 small { display: block; font-size: 13px; font-weight: 400; color: var(--discret); }
+  #etat { font-size: 13px; color: var(--discret); }
+  textarea, input[type=password] { font: inherit; color: inherit; background: var(--fond); border: 1px solid var(--bord); border-radius: 10px; padding: 9px 12px; }
+  #code { width: 160px; }
+  aside { overflow-y: auto; padding: 16px; background: var(--carte); border-right: 1px solid var(--bord); }
+  aside h2 { font-size: 15px; margin: 0 0 12px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  legend { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+  .choix { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 6px; border: 1px solid var(--bord); border-radius: 10px; cursor: pointer; overflow-wrap: anywhere; }
+  .choix:has(:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .choix input { accent-color: var(--accent); margin: 0; }
+  section { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  main { flex: 1; overflow-y: auto; padding: 20px max(16px, calc((100% - 760px) / 2)); }
+  .msg { width: fit-content; max-width: 85%; padding: 11px 15px; margin: 10px 0; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .user { margin-left: auto; background: var(--accent); color: var(--sur); border-bottom-right-radius: 4px; }
+  .assistant { background: var(--carte); border: 1px solid var(--bord); border-bottom-left-radius: 4px; }
+  .mesure, .sources { font-size: 12px; color: var(--discret); margin: -4px 0 8px 4px; }
+  .sources span { border-bottom: 1px dotted; cursor: help; margin-right: 10px; }
+  form { display: flex; gap: 8px; width: 100%; max-width: 792px; margin: 0 auto; padding: 8px 16px; }
+  textarea { flex: 1; min-width: 0; height: 52px; resize: none; background: var(--carte); }
+  button { font: inherit; font-weight: 700; padding: 0 20px; border: 0; border-radius: 10px; background: var(--accent); color: var(--sur); cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  footer { text-align: center; font-size: 12px; color: var(--discret); padding: 0 16px 10px; }
+  @media (max-width: 700px) {
+    body { grid-template: auto auto 1fr / 100%; }
+    aside { max-height: 28vh; border-right: 0; border-bottom: 1px solid var(--bord); }
   }
 </style>
 </head>
 <body>
 <header>
-  <h1> ChatBOT Polytech Abdallah Khemais <small>l'assistant de l'école</small></h1>
-  <span id="etat">connexion…</span>
-  <input id="code" type="password" placeholder="Code d'accès" autocomplete="off">
+  <h1>ChatBOT Polytech Abir Rouag <small>L’assistant de l’école</small></h1>
+  <span id="etat" role="status">connexion…</span>
+  <input id="code" type="password" placeholder="Code d’accès" aria-label="Code d’accès" autocomplete="off">
 </header>
-<main id="fil"></main>
-<form id="saisie">
-  <textarea id="question" placeholder="Posez une question…" required></textarea>
-  <button id="envoyer">Envoyer</button>
-</form>
-<footer>Réalisé par Abdallah Khemais · ChatBOT Polytech</footer>
+<aside>
+  <h2>Modèle et version</h2>
+  <div id="modeles">Chargement…</div>
+</aside>
+<section>
+  <main id="fil" aria-live="polite"></main>
+  <form id="saisie">
+    <textarea id="question" placeholder="Posez une question…" aria-label="Question" required></textarea>
+    <button id="envoyer">Envoyer</button>
+  </form>
+  <footer>Réalisé par Abir Rouag · ChatBOT Polytech</footer>
+</section>
 <script>
 const fil = document.getElementById('fil'), form = document.getElementById('saisie');
 const question = document.getElementById('question'), bouton = document.getElementById('envoyer');
+const zone = document.getElementById('modeles');
 const historique = [];
+let choisi = '', listeAffichee = '';
 
 function bulle(role, texte) {
   const d = document.createElement('div');
@@ -57,19 +75,55 @@ function bulle(role, texte) {
   return d;
 }
 
+function afficherModeles(noms, defaut) {
+  const cle = noms.join('|');
+  if (cle === listeAffichee) return;
+  listeAffichee = cle;
+  if (!noms.includes(choisi)) choisi = noms.includes(defaut) ? defaut : (noms[0] || '');
+  zone.textContent = noms.length ? '' : 'Aucun modèle disponible.';
+  const groupes = {};
+  for (const nom of noms) {
+    const [famille, version = 'latest'] = nom.split(':');
+    (groupes[famille] ||= []).push({ nom, version });
+  }
+  for (const [famille, versions] of Object.entries(groupes)) {
+    const bloc = document.createElement('fieldset');
+    const titre = document.createElement('legend');
+    titre.textContent = famille;
+    bloc.appendChild(titre);
+    for (const { nom, version } of versions) {
+      const label = document.createElement('label');
+      label.className = 'choix';
+      const radio = document.createElement('input');
+      radio.type = 'radio'; radio.name = 'modele'; radio.value = nom;
+      radio.checked = nom === choisi;
+      radio.addEventListener('change', () => { choisi = nom; });
+      label.append(radio, version);
+      bloc.appendChild(label);
+    }
+    zone.appendChild(bloc);
+  }
+}
+
 async function etat() {
   try {
     const h = await (await fetch('/api/health')).json();
     document.getElementById('etat').textContent =
-      `version ${h.version} · ${h.modele} · ${h.modele_pret ? 'modèle prêt' : 'modèle absent'}` +
+      `version ${h.version} · ${h.modele_pret ? 'modèle prêt' : 'modèle absent'}` +
       (h.rag ? ` · RAG ${h.embedding_pret ? 'prêt' : 'sans embedding'}` : '');
+    let noms = [h.modele];
+    try {
+      const r = await fetch('/api/models');
+      if (r.ok) noms = (await r.json()).modeles;
+    } catch {}
+    afficherModeles(noms, h.modele);
   } catch { document.getElementById('etat').textContent = 'API injoignable'; }
 }
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const texte = question.value.trim();
-  if (!texte) return;
+  if (!texte || bouton.disabled) return;
   question.value = ''; bouton.disabled = true;
   historique.push({ role: 'user', content: texte });
   bulle('user', texte);
@@ -80,12 +134,12 @@ form.addEventListener('submit', async (e) => {
     const r = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-access-code': document.getElementById('code').value },
-      body: JSON.stringify({ messages: historique.slice(-20) }),
+      body: JSON.stringify({ messages: historique.slice(-20), modele: choisi || null }),
     });
     if (!r.ok) {
       let detail = '';
       try { const d = (await r.json()).detail; detail = typeof d === 'string' ? d : ''; } catch {}
-      throw new Error(r.status === 401 ? "code d'accès invalide" : (detail || 'erreur ' + r.status));
+      throw new Error(r.status === 401 ? 'code d’accès invalide' : (detail || 'erreur ' + r.status));
     }
     let sources = [];
     try { sources = JSON.parse(r.headers.get('x-sources') || '[]'); } catch {}
@@ -107,13 +161,14 @@ form.addEventListener('submit', async (e) => {
       src.className = 'sources';
       src.append('Sources : ');
       for (const p of sources) {
-        const e = document.createElement('span');
-        e.textContent = `[${p.numero}] ${p.theme} (${p.score.toFixed(2)})`;
-        e.title = p.texte;
-        src.appendChild(e);
+        const el = document.createElement('span');
+        el.textContent = `[${p.numero}] ${p.theme} (${p.score.toFixed(2)})`;
+        el.title = p.texte;
+        src.appendChild(el);
       }
-      fil.appendChild(src); fil.scrollTop = fil.scrollHeight;
+      fil.appendChild(src);
     }
+    fil.scrollTop = fil.scrollHeight;
   } catch (err) {
     sortie.textContent = 'Échec : ' + err.message;
     historique.pop();
@@ -123,7 +178,7 @@ form.addEventListener('submit', async (e) => {
 question.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
 });
-bulle('assistant', "Bonjour ! Je réponds à vos questions sur l'école. Saisissez votre code d'accès en haut à droite, puis posez votre question.");
+bulle('assistant', 'Bonjour ! Je réponds à vos questions sur l’école. Saisissez votre code d’accès en haut de la page, puis posez votre question.');
 etat(); setInterval(etat, 15000);
 </script>
 </body>
