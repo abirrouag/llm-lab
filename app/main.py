@@ -27,12 +27,13 @@ logging.basicConfig(level=logging.INFO, format="%(message)s")
 
 class Conversation(BaseModel):
     messages: list[dict]
+    modele: str | None = None       # None : modèle par défaut (MODEL)
     rag: bool | None = None          # None : réglage du serveur ; False : sans recherche (comparaison)
 
 
-async def flux_ollama(messages):
+async def flux_ollama(messages, modele):
     """Produit le texte généré, morceau par morceau."""
-    corps = {"model": MODEL, "messages": messages, "stream": True}
+    corps = {"model": modele, "messages": messages, "stream": True}
     async with httpx.AsyncClient(timeout=None) as client:
         async with client.stream("POST", f"{OLLAMA_URL}/api/chat", json=corps) as r:
             r.raise_for_status()
@@ -46,6 +47,12 @@ async def modeles_installes():
         r = await client.get(f"{OLLAMA_URL}/api/tags")
         # Ollama liste « nom:latest » pour un modèle créé sans étiquette.
         return {n for m in r.json().get("models", []) for n in (m["name"], m["name"].removesuffix(":latest"))}
+
+
+async def modeles_disponibles():
+    """Tous les modèles installés dans Ollama (« nom:version »), sauf celui d'embedding."""
+    embedding = EMBED_MODEL.split(":")[0]
+    return sorted(n for n in await modeles_installes() if ":" in n and n.split(":")[0] != embedding)
 
 
 async def modele_pret():
@@ -176,6 +183,14 @@ async def health():
     return etat
 
 
+@app.get("/api/models")
+async def modeles():
+    try:
+        return {"modeles": await modeles_disponibles()}
+    except httpx.HTTPError:
+        raise HTTPException(503, "serveur de modèle injoignable")
+
+
 @app.get("/api/recherche")
 async def recherche(q: str, k: int = 5, x_access_code: str = Header(default="")):
     """Montre les passages que la recherche trouve pour une question, avec leur similarité."""
@@ -190,6 +205,14 @@ async def recherche(q: str, k: int = 5, x_access_code: str = Header(default=""))
 async def chat(conv: Conversation, x_access_code: str = Header(default="")):
     verifier_code(x_access_code)
     messages = valider(conv.messages)
+    choisi = conv.modele or MODEL
+    if choisi != MODEL:
+        try:
+            disponibles = await modeles_disponibles()
+        except httpx.HTTPError:
+            raise HTTPException(503, "serveur de modèle injoignable")
+        if choisi not in disponibles:
+            raise HTTPException(400, "modèle non disponible")
     systeme, sources = SYSTEM, []
     if RAG and conv.rag is not False:
         question = next(m["content"] for m in reversed(messages) if m["role"] == "user")
@@ -204,14 +227,14 @@ async def chat(conv: Conversation, x_access_code: str = Header(default="")):
     async def generer():
         debut, n = time.time(), 0
         try:
-            async for morceau in flux_ollama(messages):
+            async for morceau in flux_ollama(messages, choisi):
                 n += len(morceau)
                 yield morceau
         except httpx.HTTPError as e:
             yield f"\n[erreur du serveur de modèle : {type(e).__name__}]"
-        logging.info(json.dumps({"evenement": "chat", "version": VERSION, "modele": MODEL,
+        logging.info(json.dumps({"evenement": "chat", "version": VERSION, "modele": choisi,
                                  "sources": [p["numero"] for p in sources],
                                  "caracteres": n, "duree_s": round(time.time() - debut, 1)}))
 
     entete = json.dumps([{k: p[k] for k in ("numero", "theme", "score", "texte")} for p in sources])
-    return StreamingResponse(generer(), media_type="text/plain; charset=utf-8", headers={"X-Sources": entete, "X-Modele": MODEL})
+    return StreamingResponse(generer(), media_type="text/plain; charset=utf-8", headers={"X-Sources": entete, "X-Modele": choisi})
