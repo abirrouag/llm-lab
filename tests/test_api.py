@@ -8,7 +8,8 @@ from fastapi.testclient import TestClient
 recu = {}
 
 
-async def faux_flux(messages):
+async def faux_flux(messages, modele):
+    recu["modele"] = modele
     recu["messages"] = messages
     for morceau in ["Bon", "jour", " !"]:
         yield morceau
@@ -57,3 +58,19 @@ def test_role_system_interdit_au_client():
 def test_message_trop_long():
     q = {"messages": [{"role": "user", "content": "x" * 4001}]}
     assert client.post("/api/chat", json=q, headers=BON).status_code == 422
+
+
+async def faux_installes():
+    return {"mon-assistant:v2", "eps-assistant:v1", "bge-m3:latest", "bge-m3"}
+
+
+def test_liste_des_versions(monkeypatch):
+    monkeypatch.setattr(main, "modeles_installes", faux_installes)
+    assert client.get("/api/models").json() == {"modeles": ["eps-assistant:v1", "mon-assistant:v2"]}
+
+
+def test_changement_de_modele(monkeypatch):
+    monkeypatch.setattr(main, "modeles_installes", faux_installes)
+    r = client.post("/api/chat", json={**Q, "modele": "eps-assistant:v1"}, headers=BON)
+    assert r.headers["x-modele"] == recu["modele"] == "eps-assistant:v1"
+    assert client.post("/api/chat", json={**Q, "modele": "inconnu:v9"}, headers=BON).status_code == 400
